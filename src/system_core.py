@@ -19,7 +19,9 @@ def get_api_key():
 
 def check_live_internet():
     try:
-        urllib.request.urlopen("https://generativelanguage.googleapis.com", timeout=5)
+        urllib.request.urlopen("https://www.google.com", timeout=5)
+        return True
+    except urllib.error.HTTPError:
         return True
     except Exception:
         return False
