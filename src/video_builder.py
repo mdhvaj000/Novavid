@@ -1,4 +1,5 @@
 import os
+import time
 import json
 import base64
 import urllib.parse
@@ -7,7 +8,18 @@ import subprocess
 from src.system_core import get_api_key, load_unified_memory
 from src.studio_engine import create_voiceover, format_media_clip
 
-def generate_ai_image(prompt: str, output_path: str, aspect_ratio: str = "16:9"):
+def create_fallback_cinematic_frame(text: str, output_path: str, w: int, h: int):
+    # Guaranteed 100% offline-safe cinematic visual frame via FFmpeg
+    safe_title = "".join(c for c in text if c.isalnum() or c in " .,!?-")[:60] or "NOVAVID AI PRODUCTION"
+    cmd = [
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", f"color=c=0x0f172a:s={w}x{h}:d=1",
+        "-vf", f"drawtext=text='{safe_title}':fontcolor=white:fontsize={max(28, w//32)}:x=(w-text_w)/2:y=(h-text_h)/2",
+        "-frames:v", "1", output_path
+    ]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+
+def generate_ai_image(prompt: str, output_path: str, aspect_ratio: str = "16:9", fallback_label: str = ""):
     api_key = get_api_key()
     ratio_clean = aspect_ratio.split(" ")[0] if " " in aspect_ratio else "16:9"
     dim_map = {
@@ -20,9 +32,8 @@ def generate_ai_image(prompt: str, output_path: str, aspect_ratio: str = "16:9")
     }
     w, h = dim_map.get(ratio_clean, (1280, 720))
 
-    # 1. Try Gemini Native Image Generation first
-    gemini_img_models = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
-    for model in gemini_img_models:
+    # Layer 1: Try Gemini Native Image Generation
+    for model in ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             payload = {
@@ -34,24 +45,39 @@ def generate_ai_image(prompt: str, output_path: str, aspect_ratio: str = "16:9")
                 data=json.dumps(payload).encode("utf-8"),
                 headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
             )
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=30) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
             for part in result["candidates"][0]["content"]["parts"]:
                 if "inlineData" in part:
                     with open(output_path, "wb") as f:
                         f.write(base64.b64decode(part["inlineData"]["data"]))
+                    print("  ✨ Generated via Gemini Native Image")
                     return
         except Exception:
             continue
 
-    # 2. Live Fallback: Free Real-Time AI Image Generation (Zero 403 Guarantee)
-    encoded_prompt = urllib.parse.quote(prompt[:450])
+    # Layer 2: Pollinations Flux & Turbo with Smart Retry (handles 503/502 automatically)
+    encoded_prompt = urllib.parse.quote(prompt[:350])
     seed = abs(hash(prompt)) % 100000
-    fallback_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={w}&height={h}&seed={seed}&nologo=true&model=flux"
-    req = urllib.request.Request(fallback_url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        with open(output_path, "wb") as f:
-            f.write(resp.read())
+    for p_model in ["flux", "turbo"]:
+        for attempt in range(2):
+            try:
+                fallback_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={w}&height={h}&seed={seed + attempt}&nologo=true&model={p_model}"
+                req = urllib.request.Request(fallback_url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=35) as resp:
+                    img_bytes = resp.read()
+                if len(img_bytes) > 5000:
+                    with open(output_path, "wb") as f:
+                        f.write(img_bytes)
+                    print(f"  ✨ Generated via Pollinations ({p_model})")
+                    return
+            except Exception:
+                time.sleep(2)
+                continue
+
+    # Layer 3: Unstoppable Cinematic Card Fallback (Never crashes on external 503 errors)
+    print("  ⚡ External image servers busy (503) -> Using Cinematic Title Card fallback")
+    create_fallback_cinematic_frame(fallback_label or prompt[:50], output_path, w, h)
 
 def get_audio_duration(audio_path: str) -> float:
     cmd = [
@@ -69,6 +95,7 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
     size_key = plan.get("selected_size", "16:9 (YouTube HD)")
     language = plan.get("selected_language", "Gujarati")
     style_bible = plan.get("character_and_style_bible", "")
+    video_title = plan.get("title", "Novavid Production")
 
     os.makedirs("temp_scenes", exist_ok=True)
     os.makedirs("output", exist_ok=True)
@@ -95,7 +122,7 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
             source_media = user_media_path
         else:
             full_prompt = f"{scene.get('ai_visual_prompt', '')}. Style continuity: {style_bible}"
-            generate_ai_image(full_prompt, raw_visual, aspect_ratio=size_key)
+            generate_ai_image(full_prompt, raw_visual, aspect_ratio=size_key, fallback_label=f"Scene {idx} - {video_title}")
             source_media = raw_visual
 
         format_media_clip(source_media, formatted_video, exact_duration, size_key, effect=effect)
@@ -118,7 +145,7 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
         "-c", "copy", final_output
     ]
     subprocess.run(cmd_concat, check=True)
-    print(f"✅ SUCCESS: Interconnected video rendered at {final_output} using {len(unified_mem['skills']['learned_techniques'])} learned techniques.")
+    print(f"✅ SUCCESS: Video rendered at {final_output} ({len(scene_files)} scenes).")
 
 if __name__ == "__main__":
     build_full_video()

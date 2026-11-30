@@ -98,7 +98,7 @@ def format_media_clip(input_path: str, output_path: str, duration: float, size_k
                 f"[orig]scale={w}:{h}:force_original_aspect_ratio=decrease[fg];"
                 f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={fps}"
             )
-        cmd = ["ffmpeg", "-y", "-loop", "1", "-t", str(duration), "-i", input_path, "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", output_path]
+        cmd = ["ffmpeg", "-y", "-loop", "1", "-t", str(duration), "-i", input_path, "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", output_path]
     else:
         vf = (
             f"split[orig][copy];"
