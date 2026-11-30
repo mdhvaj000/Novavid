@@ -3,12 +3,18 @@ import sys
 import json
 import glob
 import subprocess
+from src.ai_trainer import train_novavid_on_internet
 from src.studio_engine import VIDEO_SIZES, research_and_plan_video, load_learned_skills
 
 def main():
-    print("\n=== 🎬 NOVAVID CLI - AUTONOMOUS AI VIDEO ENGINE ===")
+    print("\n=== 🎬 NOVAVID CLI - WORLD-CLASS AUTONOMOUS AI VIDEO ENGINE ===")
+    
+    train_choice = input("\n🧠 Run Live Internet Self-Training on all AI Video Tools first? (y/n) [default y]: ").strip().lower() or "y"
+    if train_choice == "y":
+        train_novavid_on_internet()
+
     skills = load_learned_skills()
-    print(f"🧠 AI Learned Skills in Memory: {len(skills['learned_techniques'])}")
+    print(f"📚 Active Learned Techniques in Memory: {len(skills['learned_techniques'])}")
 
     prompt = input("\n✍️ Enter Video Topic / Detailed Prompt: ").strip()
     if not prompt:
@@ -49,7 +55,7 @@ def main():
     media_paths = glob.glob("inputs/*")
     print(f"\n📁 Found {len(media_paths)} attached media files in 'inputs/' folder.")
 
-    print("\n🌐 Step 1/2: AI is researching the internet & designing your 5-10 min blueprint...")
+    print("\n🌐 Step 1/2: AI is researching the topic & designing your 5-10 min master blueprint...")
     blueprint = research_and_plan_video(
         prompt=prompt,
         media_paths=media_paths,
@@ -65,14 +71,15 @@ def main():
     with open("output/current_blueprint.json", "w", encoding="utf-8") as f:
         json.dump(blueprint, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ Blueprint Created: {blueprint.get('title', 'Novavid Video')}")
+    print(f"✅ Master Blueprint Created: {blueprint.get('title', 'Novavid Video')}")
 
-    print("\n☁️ Step 2/2: Pushing to GitHub Cloud to start rendering...")
+    print("\n☁️ Step 2/2: Pushing trained memory & blueprint to GitHub Cloud...")
     subprocess.run(["git", "add", "inputs/", "output/current_blueprint.json", "memory/"], check=True)
     subprocess.run(["git", "commit", "-m", f"Render: {blueprint.get('title', 'Novavid Video')}"], check=True)
     subprocess.run(["git", "push", "origin", "main"], check=True)
     print("\n🚀 DONE! Your 5-10 minute video is now rendering on GitHub Actions.")
-    print("👉 Check status & download via CLI: gh run list")
+    print("👉 Check progress: gh run list")
+    print("👉 Download video when ready: gh run download -n Novavid-Final-Video -D /sdcard/Download/")
 
 if __name__ == "__main__":
     main()

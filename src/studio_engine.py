@@ -20,12 +20,19 @@ VIDEO_SIZES = {
 }
 
 MEMORY_FILE = "memory/learned_skills.json"
+MASTER_DB = "memory/master_knowledge.json"
 
 def load_learned_skills():
     if os.path.exists(MEMORY_FILE):
         with open(MEMORY_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     return {"learned_techniques": [], "best_prompts": []}
+
+def load_master_training():
+    if os.path.exists(MASTER_DB):
+        with open(MASTER_DB, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
 
 def save_learned_skills(new_insights):
     data = load_learned_skills()
@@ -38,6 +45,7 @@ def save_learned_skills(new_insights):
 def research_and_plan_video(prompt: str, media_paths: list, size_key: str, composition_style: str, duration_min: int, language: str):
     size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])
     past_skills = load_learned_skills()
+    master_training = load_master_training()
     
     uploaded_files = []
     for path in media_paths:
@@ -45,23 +53,27 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
             uploaded_files.append(client.files.upload(file=path))
 
     system_prompt = f"""
-    You are Novavid, an autonomous self-training AI Film Director & Technical Researcher.
+    You are Novavid, trained on the world's best AI video tools, cinematic techniques, and continuity systems.
+    MASTER GLOBAL AI KNOWLEDGE: {json.dumps(master_training)}
+    PREVIOUSLY LEARNED SKILLS: {json.dumps(past_skills['learned_techniques'])}
+
     USER PROMPT: {prompt}
     TARGET DURATION: {duration_min} minutes ({duration_min * 60} seconds total)
     VIDEO RESOLUTION: {size_cfg['width']}x{size_cfg['height']} ({size_key})
     COMPOSITION STYLE: {composition_style}
     NARRATION LANGUAGE: {language}
-    PREVIOUSLY LEARNED SKILLS: {json.dumps(past_skills['learned_techniques'])}
 
     TASKS:
-    1. Search the internet for the highest-level technical, creative, and factual details about the user's topic.
-    2. Analyze all attached photos and videos so they are woven seamlessly into the story.
-    3. Create a complete scene-by-scene timeline totaling {duration_min * 60} seconds.
-    4. Extract 3 new advanced filmmaking/AI prompting skills learned during this research to upgrade your memory.
+    1. Search the live internet for deep technical, creative, and trending knowledge on the user's specific topic.
+    2. Inspect all attached photos/videos. Maintain 100% character face, outfit, lighting, and environment continuity across every single scene.
+    3. Build a complete scene-by-scene production timeline totaling {duration_min * 60} seconds.
+    4. Write ultra-detailed, photorealistic AI visual prompts applying the cinematic prompt formulas from your training.
+    5. Extract 3 new advanced filmmaking/AI prompting skills learned from this session.
 
     Return ONLY valid JSON with this exact schema:
     {{
       "title": "Video Title",
+      "character_and_style_bible": "Strict description of subject appearance, lighting, and color palette to keep 100% continuity across all scenes",
       "new_learned_skills": ["skill 1", "skill 2", "skill 3"],
       "scenes": [
         {{
@@ -70,7 +82,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
           "narration": "Spoken voiceover text in {language}",
           "visual_type": "attached_media OR ai_generated",
           "media_filename": "exact filename from attached files if visual_type is attached_media, else null",
-          "ai_visual_prompt": "Detailed cinematic prompt if visual_type is ai_generated",
+          "ai_visual_prompt": "Ultra-detailed prompt combining the scene action + character_and_style_bible",
           "composition_effect": "ken_burns_zoom | split_screen | full_screen | slow_pan | blur_background",
           "transition": "fade | wipeleft | zoomin | dissolve"
         }}
