@@ -3,4 +3,3 @@ edge-tts
 moviepy
 pillow
 python-dotenv
-streamlit
