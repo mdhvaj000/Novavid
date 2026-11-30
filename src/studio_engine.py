@@ -1,14 +1,9 @@
 import os
 import json
-import asyncio
+import base64
+import mimetypes
 import subprocess
-import edge_tts
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
-
-load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+import urllib.request
 
 VIDEO_SIZES = {
     "16:9 (YouTube HD)": {"width": 1920, "height": 1080, "fps": 30},
@@ -21,6 +16,15 @@ VIDEO_SIZES = {
 
 MEMORY_FILE = "memory/learned_skills.json"
 MASTER_DB = "memory/master_knowledge.json"
+
+def get_api_key():
+    key = os.getenv("GEMINI_API_KEY")
+    if not key and os.path.exists(".env"):
+        with open(".env", "r") as f:
+            for line in f:
+                if line.startswith("GEMINI_API_KEY="):
+                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return key
 
 def load_learned_skills():
     if os.path.exists(MEMORY_FILE):
@@ -46,16 +50,25 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])
     past_skills = load_learned_skills()
     master_training = load_master_training()
-    
-    uploaded_files = []
+    api_key = get_api_key()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}"
+
+    parts = []
+    attached_names = []
     for path in media_paths:
-        if os.path.exists(path):
-            uploaded_files.append(client.files.upload(file=path))
+        if os.path.exists(path) and os.path.getsize(path) < 15 * 1024 * 1024:
+            mime_type, _ = mimetypes.guess_type(path)
+            if mime_type:
+                with open(path, "rb") as f:
+                    b64_data = base64.b64encode(f.read()).decode("utf-8")
+                parts.append({"inline_data": {"mime_type": mime_type, "data": b64_data}})
+                attached_names.append(os.path.basename(path))
 
     system_prompt = f"""
     You are Novavid, trained on the world's best AI video tools, cinematic techniques, and continuity systems.
     MASTER GLOBAL AI KNOWLEDGE: {json.dumps(master_training)}
     PREVIOUSLY LEARNED SKILLS: {json.dumps(past_skills['learned_techniques'])}
+    ATTACHED MEDIA FILENAMES: {json.dumps(attached_names)}
 
     USER PROMPT: {prompt}
     TARGET DURATION: {duration_min} minutes ({duration_min * 60} seconds total)
@@ -81,7 +94,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
           "duration_sec": 15,
           "narration": "Spoken voiceover text in {language}",
           "visual_type": "attached_media OR ai_generated",
-          "media_filename": "exact filename from attached files if visual_type is attached_media, else null",
+          "media_filename": "exact filename from ATTACHED MEDIA FILENAMES if visual_type is attached_media, else null",
           "ai_visual_prompt": "Ultra-detailed prompt combining the scene action + character_and_style_bible",
           "composition_effect": "ken_burns_zoom | split_screen | full_screen | slow_pan | blur_background",
           "transition": "fade | wipeleft | zoomin | dissolve"
@@ -89,24 +102,28 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
       ]
     }}
     """
+    parts.append({"text": system_prompt})
 
-    response = client.models.generate_content(
-        model="gemini-2.5-pro",
-        contents=[*uploaded_files, system_prompt],
-        config=types.GenerateContentConfig(
-            tools=[{"google_search": {}}],
-            response_mime_type="application/json"
-        )
+    payload = {
+        "contents": [{"parts": parts}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"responseMimeType": "application/json"}
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
     )
 
-    plan = json.loads(response.text)
+    with urllib.request.urlopen(req) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+
+    raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+    plan = json.loads(raw_text)
     if "new_learned_skills" in plan:
         save_learned_skills(plan["new_learned_skills"])
     return plan
-
-async def _generate_tts(text: str, output_audio: str, voice: str):
-    communicate = edge_tts.Communicate(text, voice)
-    await communicate.save(output_audio)
 
 def create_voiceover(text: str, output_audio: str, language: str = "Gujarati"):
     voice_map = {
@@ -115,7 +132,7 @@ def create_voiceover(text: str, output_audio: str, language: str = "Gujarati"):
         "English": "en-US-ChristopherNeural"
     }
     voice = voice_map.get(language, "gu-IN-DhwaniNeural")
-    asyncio.run(_generate_tts(text, output_audio, voice))
+    subprocess.run(["edge-tts", "--voice", voice, "--text", text, "--write-media", output_audio], check=True)
 
 def format_media_clip(input_path: str, output_path: str, duration: float, size_key: str, effect: str = "blur_background"):
     size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])

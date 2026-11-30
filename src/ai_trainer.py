@@ -1,17 +1,23 @@
 import os
 import json
+import urllib.request
 from datetime import datetime
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
-
-load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 MASTER_DB = "memory/master_knowledge.json"
 
+def get_api_key():
+    key = os.getenv("GEMINI_API_KEY")
+    if not key and os.path.exists(".env"):
+        with open(".env", "r") as f:
+            for line in f:
+                if line.startswith("GEMINI_API_KEY="):
+                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return key
+
 def train_novavid_on_internet():
     print("🌐 Novavid AI Trainer: Scanning the internet for all latest AI Video Tools, Features & Master Techniques...")
+    api_key = get_api_key()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}"
 
     training_prompt = """
     You are the Chief AI Architect & Master Film Director training 'Novavid' to become the world's best 5-10 minute AI video generator.
@@ -21,28 +27,34 @@ def train_novavid_on_internet():
     3. Advanced camera movements, color grading LUTs, pacing, sound design (audio ducking), and dynamic retention hooks.
     4. Exact FFmpeg filter chains for professional transitions, zoompan, Ken Burns, split-screen, and crisp typography.
 
-    Synthesize this global knowledge into a structured training manual so Novavid can apply it automatically when creating videos.
     Return ONLY valid JSON with this exact schema:
     {
       "last_trained": "YYYY-MM-DD",
-      "global_ai_tools_studied": ["tool 1", "tool 2", "..."],
-      "continuity_master_rules": ["rule 1", "rule 2", "..."],
-      "cinematic_prompt_formulas": ["formula 1", "formula 2", "..."],
-      "editing_and_pacing_secrets": ["secret 1", "secret 2", "..."],
-      "ffmpeg_pro_techniques": ["technique 1", "technique 2", "..."]
+      "global_ai_tools_studied": ["tool 1", "tool 2"],
+      "continuity_master_rules": ["rule 1", "rule 2"],
+      "cinematic_prompt_formulas": ["formula 1", "formula 2"],
+      "editing_and_pacing_secrets": ["secret 1", "secret 2"],
+      "ffmpeg_pro_techniques": ["technique 1", "technique 2"]
     }
     """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-pro",
-        contents=training_prompt,
-        config=types.GenerateContentConfig(
-            tools=[{"google_search": {}}],
-            response_mime_type="application/json"
-        )
+    payload = {
+        "contents": [{"parts": [{"text": training_prompt}]}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"responseMimeType": "application/json"}
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
     )
 
-    knowledge = json.loads(response.text)
+    with urllib.request.urlopen(req) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+
+    raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+    knowledge = json.loads(raw_text)
     knowledge["last_trained"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     os.makedirs("memory", exist_ok=True)
