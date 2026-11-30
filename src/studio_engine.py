@@ -5,6 +5,7 @@ import base64
 import mimetypes
 import subprocess
 import urllib.request
+import urllib.error
 
 VIDEO_SIZES = {
     "16:9 (YouTube HD)": {"width": 1920, "height": 1080, "fps": 30},
@@ -58,7 +59,6 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     past_skills = load_learned_skills()
     master_training = load_master_training()
     api_key = get_api_key()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
     parts = []
     attached_names = []
@@ -84,7 +84,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     NARRATION LANGUAGE: {language}
 
     TASKS:
-    1. Search the live internet for deep technical, creative, and trending knowledge on the user's specific topic.
+    1. Provide deep technical, creative, and trending knowledge on the user's specific topic.
     2. Inspect all attached photos/videos. Maintain 100% character face, outfit, lighting, and environment continuity across every single scene.
     3. Build a complete scene-by-scene production timeline totaling {duration_min * 60} seconds.
     4. Write ultra-detailed, photorealistic AI visual prompts applying the cinematic prompt formulas from your training.
@@ -111,21 +111,35 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     """
     parts.append({"text": system_prompt})
 
-    payload = {
-        "contents": [{"parts": parts}],
-        "tools": [{"google_search": {}}]
-    }
+    models_to_try = [
+        ("gemini-2.5-flash", True),
+        ("gemini-2.5-flash", False),
+        ("gemini-2.5-pro", False),
+    ]
+    raw_text = None
+    last_err = ""
+    for model, search_flag in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {"contents": [{"parts": parts}]}
+        if search_flag:
+            payload["tools"] = [{"google_search": {}}]
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
+        )
+        try:
+            with urllib.request.urlopen(req) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+            raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+            break
+        except urllib.error.HTTPError as e:
+            last_err = f"{model} -> HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:150]}"
+            continue
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
-    )
+    if not raw_text:
+        raise RuntimeError(f"Failed to generate video blueprint: {last_err}")
 
-    with urllib.request.urlopen(req) as resp:
-        result = json.loads(resp.read().decode("utf-8"))
-
-    raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
     plan = extract_json(raw_text)
     if "new_learned_skills" in plan:
         save_learned_skills(plan["new_learned_skills"])
