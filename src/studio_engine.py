@@ -58,7 +58,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     past_skills = load_learned_skills()
     master_training = load_master_training()
     api_key = get_api_key()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
     parts = []
     attached_names = []
@@ -119,7 +119,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
     )
 
     with urllib.request.urlopen(req) as resp:

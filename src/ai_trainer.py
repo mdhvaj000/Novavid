@@ -24,7 +24,7 @@ def extract_json(text):
 def train_novavid_on_internet():
     print("🌐 Novavid AI Trainer: Scanning the internet for all latest AI Video Tools, Features & Master Techniques...")
     api_key = get_api_key()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
     training_prompt = """
     You are the Chief AI Architect & Master Film Director training 'Novavid' to become the world's best 5-10 minute AI video generator.
@@ -53,7 +53,7 @@ def train_novavid_on_internet():
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
     )
 
     with urllib.request.urlopen(req) as resp:
