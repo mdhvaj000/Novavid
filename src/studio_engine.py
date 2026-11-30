@@ -1,12 +1,9 @@
 import os
-import re
 import json
 import base64
 import mimetypes
 import subprocess
-import urllib.request
-import urllib.error
-from src.ai_trainer import get_api_key, extract_json, get_active_models
+from src.system_core import call_live_gemini, load_unified_memory, save_unified_memory
 
 VIDEO_SIZES = {
     "16:9 (YouTube HD)": {"width": 1920, "height": 1080, "fps": 30},
@@ -17,34 +14,9 @@ VIDEO_SIZES = {
     "4K Ultra HD (16:9)": {"width": 3840, "height": 2160, "fps": 30},
 }
 
-MEMORY_FILE = "memory/learned_skills.json"
-MASTER_DB = "memory/master_knowledge.json"
-
-def load_learned_skills():
-    if os.path.exists(MEMORY_FILE):
-        with open(MEMORY_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"learned_techniques": [], "best_prompts": []}
-
-def load_master_training():
-    if os.path.exists(MASTER_DB):
-        with open(MASTER_DB, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
-
-def save_learned_skills(new_insights):
-    data = load_learned_skills()
-    data["learned_techniques"].extend(new_insights)
-    data["learned_techniques"] = list(set(data["learned_techniques"]))[-50:]
-    os.makedirs("memory", exist_ok=True)
-    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
 def research_and_plan_video(prompt: str, media_paths: list, size_key: str, composition_style: str, duration_min: int, language: str):
     size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])
-    past_skills = load_learned_skills()
-    master_training = load_master_training()
-    api_key = get_api_key()
+    unified_mem = load_unified_memory()
 
     parts = []
     attached_names = []
@@ -58,9 +30,8 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
                 attached_names.append(os.path.basename(path))
 
     system_prompt = f"""
-    You are Novavid, trained on the world's best AI video tools, cinematic techniques, and continuity systems.
-    MASTER GLOBAL AI KNOWLEDGE: {json.dumps(master_training)}
-    PREVIOUSLY LEARNED SKILLS: {json.dumps(past_skills['learned_techniques'])}
+    You are Novavid, a fully interconnected autonomous AI video engine with live internet access.
+    UNIFIED AI KNOWLEDGE & LEARNED SKILLS: {json.dumps(unified_mem)}
     ATTACHED MEDIA FILENAMES: {json.dumps(attached_names)}
 
     USER PROMPT: {prompt}
@@ -70,16 +41,16 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     NARRATION LANGUAGE: {language}
 
     TASKS:
-    1. Provide deep technical, creative, and trending knowledge on the user's specific topic.
-    2. Inspect all attached photos/videos. Maintain 100% character face, outfit, lighting, and environment continuity across every single scene.
-    3. Build a complete scene-by-scene production timeline totaling {duration_min * 60} seconds.
-    4. Write ultra-detailed, photorealistic AI visual prompts applying the cinematic prompt formulas from your training.
+    1. Search the live internet for real-time facts, trends, and visual details about the user's topic.
+    2. Analyze all attached photos/videos and enforce 100% character face, clothing, lighting, and background continuity across all scenes.
+    3. Build a complete scene-by-scene timeline totaling {duration_min * 60} seconds.
+    4. Write ultra-detailed AI visual prompts incorporating the character_and_style_bible and learned cinematic formulas.
     5. Extract 3 new advanced filmmaking/AI prompting skills learned from this session.
 
-    Return ONLY raw valid JSON (no markdown fences) with this exact schema:
+    Return ONLY valid JSON with this exact schema:
     {{
       "title": "Video Title",
-      "character_and_style_bible": "Strict description of subject appearance, lighting, and color palette to keep 100% continuity across all scenes",
+      "character_and_style_bible": "Strict description of subject appearance, lighting, and color palette for 100% continuity",
       "new_learned_skills": ["skill 1", "skill 2", "skill 3"],
       "scenes": [
         {{
@@ -88,7 +59,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
           "narration": "Spoken voiceover text in {language}",
           "visual_type": "attached_media OR ai_generated",
           "media_filename": "exact filename from ATTACHED MEDIA FILENAMES if visual_type is attached_media, else null",
-          "ai_visual_prompt": "Ultra-detailed prompt combining the scene action + character_and_style_bible",
+          "ai_visual_prompt": "Ultra-detailed prompt combining scene action + character_and_style_bible",
           "composition_effect": "ken_burns_zoom | split_screen | full_screen | slow_pan | blur_background",
           "transition": "fade | wipeleft | zoomin | dissolve"
         }}
@@ -97,39 +68,10 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     """
     parts.append({"text": system_prompt})
 
-    available = get_active_models(api_key)
-    raw_text = None
-    last_err = ""
-
-    for model in available:
-        for search_flag in ([True, False] if "gemini" in model else [False]):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-            payload = {"contents": [{"parts": parts}]}
-            if search_flag:
-                payload["tools"] = [{"google_search": {}}]
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
-            )
-            try:
-                with urllib.request.urlopen(req) as resp:
-                    result = json.loads(resp.read().decode("utf-8"))
-                raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
-                print(f"✨ Blueprint generated using: {model}")
-                break
-            except urllib.error.HTTPError as e:
-                last_err = f"{model} -> HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:150]}"
-                continue
-        if raw_text:
-            break
-
-    if not raw_text:
-        raise RuntimeError(f"Failed to generate video blueprint: {last_err}")
-
-    plan = extract_json(raw_text)
+    plan, model, searched = call_live_gemini(parts, use_search=True, expect_json=True)
+    print(f"✨ Master Blueprint synthesized by {model} (Live Web Search: {searched})")
     if "new_learned_skills" in plan:
-        save_learned_skills(plan["new_learned_skills"])
+        save_unified_memory(new_skills=plan["new_learned_skills"])
     return plan
 
 def create_voiceover(text: str, output_audio: str, language: str = "Gujarati"):

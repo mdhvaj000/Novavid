@@ -1,30 +1,33 @@
 import os
 import json
+import base64
+import urllib.request
 import subprocess
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
+from src.system_core import get_api_key, load_unified_memory
 from src.studio_engine import create_voiceover, format_media_clip
 
-load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-
 def generate_ai_image(prompt: str, output_path: str, aspect_ratio: str = "16:9"):
+    api_key = get_api_key()
     ratio_clean = aspect_ratio.split(" ")[0] if " " in aspect_ratio else "16:9"
     if ratio_clean not in ["16:9", "9:16", "1:1", "4:3", "3:4"]:
         ratio_clean = "16:9"
 
-    result = client.models.generate_images(
-        model="imagen-3.0-generate-002",
-        prompt=prompt,
-        config=types.GenerateImagesConfig(
-            number_of_images=1,
-            output_mime_type="image/jpeg",
-            aspect_ratio=ratio_clean
-        )
+    url = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict"
+    payload = {
+        "instances": [{"prompt": prompt}],
+        "parameters": {"sampleCount": 1, "aspectRatio": ratio_clean}
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
     )
-    for generated_image in result.generated_images:
-        generated_image.image.save(output_path)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+
+    b64_img = result["predictions"][0]["bytesBase64Encoded"]
+    with open(output_path, "wb") as f:
+        f.write(base64.b64decode(b64_img))
 
 def get_audio_duration(audio_path: str) -> float:
     cmd = [
@@ -34,9 +37,14 @@ def get_audio_duration(audio_path: str) -> float:
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     return float(res.stdout.strip())
 
-def build_full_video(blueprint_path="output/current_blueprint.json", size_key="16:9 (YouTube HD)", language="Gujarati"):
+def build_full_video(blueprint_path="output/current_blueprint.json"):
     with open(blueprint_path, "r", encoding="utf-8") as f:
         plan = json.load(f)
+
+    unified_mem = load_unified_memory()
+    size_key = plan.get("selected_size", "16:9 (YouTube HD)")
+    language = plan.get("selected_language", "Gujarati")
+    style_bible = plan.get("character_and_style_bible", "")
 
     os.makedirs("temp_scenes", exist_ok=True)
     os.makedirs("output", exist_ok=True)
@@ -61,8 +69,8 @@ def build_full_video(blueprint_path="output/current_blueprint.json", size_key="1
         if scene["visual_type"] == "attached_media" and os.path.exists(user_media_path):
             source_media = user_media_path
         else:
-            ai_prompt = scene.get("ai_visual_prompt", "Cinematic ultra detailed 8k scene")
-            generate_ai_image(ai_prompt, raw_visual, aspect_ratio=size_key)
+            full_prompt = f"{scene.get('ai_visual_prompt', '')}. Strict continuity: {style_bible}"
+            generate_ai_image(full_prompt, raw_visual, aspect_ratio=size_key)
             source_media = raw_visual
 
         format_media_clip(source_media, formatted_video, exact_duration, size_key, effect=effect)
@@ -85,15 +93,7 @@ def build_full_video(blueprint_path="output/current_blueprint.json", size_key="1
         "-c", "copy", final_output
     ]
     subprocess.run(cmd_concat, check=True)
-    print(f"SUCCESS: Final video saved at {final_output}")
-
-def run_from_blueprint():
-    blueprint_path = "output/current_blueprint.json"
-    with open(blueprint_path, "r", encoding="utf-8") as f:
-        plan = json.load(f)
-    size_key = plan.get("selected_size", "16:9 (YouTube HD)")
-    language = plan.get("selected_language", "Gujarati")
-    build_full_video(blueprint_path=blueprint_path, size_key=size_key, language=language)
+    print(f"SUCCESS: Interconnected 5-10 min video rendered at {final_output} using {len(unified_mem['skills']['learned_techniques'])} learned techniques.")
 
 if __name__ == "__main__":
-    run_from_blueprint()
+    build_full_video()
