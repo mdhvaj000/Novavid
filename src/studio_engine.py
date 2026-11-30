@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import base64
 import mimetypes
@@ -26,6 +27,12 @@ def get_api_key():
                     key = line.split("=", 1)[1].strip().strip('"').strip("'")
     return key
 
+def extract_json(text):
+    match = re.search(r'\{.*\}', text, re.DOTALL)
+    if match:
+        return json.loads(match.group(0))
+    return json.loads(text)
+
 def load_learned_skills():
     if os.path.exists(MEMORY_FILE):
         with open(MEMORY_FILE, "r", encoding="utf-8") as f:
@@ -51,7 +58,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     past_skills = load_learned_skills()
     master_training = load_master_training()
     api_key = get_api_key()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     parts = []
     attached_names = []
@@ -83,7 +90,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     4. Write ultra-detailed, photorealistic AI visual prompts applying the cinematic prompt formulas from your training.
     5. Extract 3 new advanced filmmaking/AI prompting skills learned from this session.
 
-    Return ONLY valid JSON with this exact schema:
+    Return ONLY raw valid JSON (no markdown fences) with this exact schema:
     {{
       "title": "Video Title",
       "character_and_style_bible": "Strict description of subject appearance, lighting, and color palette to keep 100% continuity across all scenes",
@@ -106,8 +113,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
 
     payload = {
         "contents": [{"parts": parts}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {"responseMimeType": "application/json"}
+        "tools": [{"google_search": {}}]
     }
 
     req = urllib.request.Request(
@@ -120,7 +126,7 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
         result = json.loads(resp.read().decode("utf-8"))
 
     raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
-    plan = json.loads(raw_text)
+    plan = extract_json(raw_text)
     if "new_learned_skills" in plan:
         save_learned_skills(plan["new_learned_skills"])
     return plan

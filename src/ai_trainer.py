@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import urllib.request
 from datetime import datetime
@@ -14,20 +15,26 @@ def get_api_key():
                     key = line.split("=", 1)[1].strip().strip('"').strip("'")
     return key
 
+def extract_json(text):
+    match = re.search(r'\{.*\}', text, re.DOTALL)
+    if match:
+        return json.loads(match.group(0))
+    return json.loads(text)
+
 def train_novavid_on_internet():
     print("🌐 Novavid AI Trainer: Scanning the internet for all latest AI Video Tools, Features & Master Techniques...")
     api_key = get_api_key()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     training_prompt = """
     You are the Chief AI Architect & Master Film Director training 'Novavid' to become the world's best 5-10 minute AI video generator.
-    Search the live internet right now (2026) for:
+    Search the live internet right now for:
     1. All top AI video generation models, tools, services, and APIs (e.g., Google Veo, Sora, Runway, Kling, LTX-Video, Wan 2.1, HeyGen, ElevenLabs, FFmpeg advanced filters).
     2. Best techniques to maintain 100% character face, voice, lighting, and background continuity across multi-scene 5-10 minute videos.
     3. Advanced camera movements, color grading LUTs, pacing, sound design (audio ducking), and dynamic retention hooks.
     4. Exact FFmpeg filter chains for professional transitions, zoompan, Ken Burns, split-screen, and crisp typography.
 
-    Return ONLY valid JSON with this exact schema:
+    Return ONLY raw valid JSON (no markdown fences) with this exact schema:
     {
       "last_trained": "YYYY-MM-DD",
       "global_ai_tools_studied": ["tool 1", "tool 2"],
@@ -40,8 +47,7 @@ def train_novavid_on_internet():
 
     payload = {
         "contents": [{"parts": [{"text": training_prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {"responseMimeType": "application/json"}
+        "tools": [{"google_search": {}}]
     }
 
     req = urllib.request.Request(
@@ -54,7 +60,7 @@ def train_novavid_on_internet():
         result = json.loads(resp.read().decode("utf-8"))
 
     raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
-    knowledge = json.loads(raw_text)
+    knowledge = extract_json(raw_text)
     knowledge["last_trained"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     os.makedirs("memory", exist_ok=True)
