@@ -1,0 +1,4 @@
+.env
+__pycache__/
+temp_scenes/
+output/*.mp4

@@ -1,0 +1,38 @@
+name: Novavid Cloud Video Render
+
+on:
+  push:
+    paths:
+      - 'output/current_blueprint.json'
+      - 'inputs/**'
+  workflow_dispatch:
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg & Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+
+      - name: Render 5-10 Minute AI Video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m src.video_builder
+
+      - name: Upload Final Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Novavid-Final-Video
+          path: output/Novavid_Final_Video.mp4
+          retention-days: 7

@@ -1,0 +1,133 @@
+import os
+import json
+import asyncio
+import subprocess
+import edge_tts
+from google import genai
+from google.genai import types
+from dotenv import load_dotenv
+
+load_dotenv()
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+VIDEO_SIZES = {
+    "16:9 (YouTube HD)": {"width": 1920, "height": 1080, "fps": 30},
+    "9:16 (Reels / Shorts)": {"width": 1080, "height": 1920, "fps": 30},
+    "1:1 (Square Post)": {"width": 1080, "height": 1080, "fps": 30},
+    "4:5 (Instagram Portrait)": {"width": 1080, "height": 1350, "fps": 30},
+    "21:9 (Cinema Wide)": {"width": 2560, "height": 1080, "fps": 24},
+    "4K Ultra HD (16:9)": {"width": 3840, "height": 2160, "fps": 30},
+}
+
+MEMORY_FILE = "memory/learned_skills.json"
+
+def load_learned_skills():
+    if os.path.exists(MEMORY_FILE):
+        with open(MEMORY_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"learned_techniques": [], "best_prompts": []}
+
+def save_learned_skills(new_insights):
+    data = load_learned_skills()
+    data["learned_techniques"].extend(new_insights)
+    data["learned_techniques"] = list(set(data["learned_techniques"]))[-50:]
+    os.makedirs("memory", exist_ok=True)
+    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+def research_and_plan_video(prompt: str, media_paths: list, size_key: str, composition_style: str, duration_min: int, language: str):
+    size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])
+    past_skills = load_learned_skills()
+    
+    uploaded_files = []
+    for path in media_paths:
+        if os.path.exists(path):
+            uploaded_files.append(client.files.upload(file=path))
+
+    system_prompt = f"""
+    You are Novavid, an autonomous self-training AI Film Director & Technical Researcher.
+    USER PROMPT: {prompt}
+    TARGET DURATION: {duration_min} minutes ({duration_min * 60} seconds total)
+    VIDEO RESOLUTION: {size_cfg['width']}x{size_cfg['height']} ({size_key})
+    COMPOSITION STYLE: {composition_style}
+    NARRATION LANGUAGE: {language}
+    PREVIOUSLY LEARNED SKILLS: {json.dumps(past_skills['learned_techniques'])}
+
+    TASKS:
+    1. Search the internet for the highest-level technical, creative, and factual details about the user's topic.
+    2. Analyze all attached photos and videos so they are woven seamlessly into the story.
+    3. Create a complete scene-by-scene timeline totaling {duration_min * 60} seconds.
+    4. Extract 3 new advanced filmmaking/AI prompting skills learned during this research to upgrade your memory.
+
+    Return ONLY valid JSON with this exact schema:
+    {{
+      "title": "Video Title",
+      "new_learned_skills": ["skill 1", "skill 2", "skill 3"],
+      "scenes": [
+        {{
+          "scene_number": 1,
+          "duration_sec": 15,
+          "narration": "Spoken voiceover text in {language}",
+          "visual_type": "attached_media OR ai_generated",
+          "media_filename": "exact filename from attached files if visual_type is attached_media, else null",
+          "ai_visual_prompt": "Detailed cinematic prompt if visual_type is ai_generated",
+          "composition_effect": "ken_burns_zoom | split_screen | full_screen | slow_pan | blur_background",
+          "transition": "fade | wipeleft | zoomin | dissolve"
+        }}
+      ]
+    }}
+    """
+
+    response = client.models.generate_content(
+        model="gemini-2.5-pro",
+        contents=[*uploaded_files, system_prompt],
+        config=types.GenerateContentConfig(
+            tools=[{"google_search": {}}],
+            response_mime_type="application/json"
+        )
+    )
+
+    plan = json.loads(response.text)
+    if "new_learned_skills" in plan:
+        save_learned_skills(plan["new_learned_skills"])
+    return plan
+
+async def _generate_tts(text: str, output_audio: str, voice: str):
+    communicate = edge_tts.Communicate(text, voice)
+    await communicate.save(output_audio)
+
+def create_voiceover(text: str, output_audio: str, language: str = "Gujarati"):
+    voice_map = {
+        "Gujarati": "gu-IN-DhwaniNeural",
+        "Hindi": "hi-IN-MadhurNeural",
+        "English": "en-US-ChristopherNeural"
+    }
+    voice = voice_map.get(language, "gu-IN-DhwaniNeural")
+    asyncio.run(_generate_tts(text, output_audio, voice))
+
+def format_media_clip(input_path: str, output_path: str, duration: float, size_key: str, effect: str = "blur_background"):
+    size_cfg = VIDEO_SIZES.get(size_key, VIDEO_SIZES["16:9 (YouTube HD)"])
+    w, h, fps = size_cfg["width"], size_cfg["height"], size_cfg["fps"]
+    is_image = input_path.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
+
+    if is_image:
+        if effect == "ken_burns_zoom":
+            vf = f"scale={w*2}:{h*2},zoompan=z='min(zoom+0.0015,1.5)':d={int(duration*fps)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h},fps={fps}"
+        else:
+            vf = (
+                f"split[orig][copy];"
+                f"[copy]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=20:10[bg];"
+                f"[orig]scale={w}:{h}:force_original_aspect_ratio=decrease[fg];"
+                f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={fps}"
+            )
+        cmd = ["ffmpeg", "-y", "-loop", "1", "-t", str(duration), "-i", input_path, "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", output_path]
+    else:
+        vf = (
+            f"split[orig][copy];"
+            f"[copy]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=20:10[bg];"
+            f"[orig]scale={w}:{h}:force_original_aspect_ratio=decrease[fg];"
+            f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={fps}"
+        )
+        cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-t", str(duration), "-i", input_path, "-vf", vf, "-c:v", "libx264", "-an", "-pix_fmt", "yuv420p", output_path]
+
+    subprocess.run(cmd, check=True)
