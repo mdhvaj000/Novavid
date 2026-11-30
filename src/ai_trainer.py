@@ -22,33 +22,50 @@ def extract_json(text):
         return json.loads(match.group(0))
     return json.loads(text)
 
+def get_active_models(api_key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    try:
+        with urllib.request.urlopen(url) as r:
+            data = json.loads(r.read().decode())
+        models = [
+            m["name"].replace("models/", "")
+            for m in data.get("models", [])
+            if "generateContent" in m.get("supportedGenerationMethods", [])
+            and "tts" not in m["name"] and "embedding" not in m["name"]
+        ]
+        # Prefer newest Gemini models first, then Gemma
+        gemini_models = [m for m in models if "gemini" in m]
+        other_models = [m for m in models if "gemini" not in m]
+        return gemini_models + other_models
+    except Exception:
+        return ["gemini-3.1-pro-preview", "gemini-3-flash-preview", "gemma-4-31b-it"]
+
 def call_gemini_smart(prompt_text, use_search=True):
     api_key = get_api_key()
-    models_to_try = [
-        ("v1beta", "gemini-2.5-flash", use_search),
-        ("v1beta", "gemini-2.5-flash", False),
-        ("v1beta", "gemini-2.5-pro", False),
-    ]
+    available = get_active_models(api_key)
     last_err = ""
-    for ver, model, search_flag in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/{ver}/models/{model}:generateContent"
-        payload = {"contents": [{"parts": [{"text": prompt_text}]}]}
-        if search_flag:
-            payload["tools"] = [{"google_search": {}}]
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
-        )
-        try:
-            with urllib.request.urlopen(req) as resp:
-                result = json.loads(resp.read().decode("utf-8"))
-            return result["candidates"][0]["content"]["parts"][0]["text"]
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")
-            last_err = f"{model} (search={search_flag}) -> HTTP {e.code}: {err_body[:150]}"
-            continue
-    raise RuntimeError(f"All Gemini endpoints failed. Last error: {last_err}")
+
+    for model in available:
+        for search_flag in ([True, False] if (use_search and "gemini" in model) else [False]):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            payload = {"contents": [{"parts": [{"text": prompt_text}]}]}
+            if search_flag:
+                payload["tools"] = [{"google_search": {}}]
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
+            )
+            try:
+                with urllib.request.urlopen(req) as resp:
+                    result = json.loads(resp.read().decode("utf-8"))
+                print(f"✨ Connected using active model: {model} (Web Search: {search_flag})")
+                return result["candidates"][0]["content"]["parts"][0]["text"]
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="ignore")
+                last_err = f"{model} -> HTTP {e.code}: {err_body[:150]}"
+                continue
+    raise RuntimeError(f"All models failed. Last error: {last_err}")
 
 def train_novavid_on_internet():
     print("🌐 Novavid AI Trainer: Scanning all latest AI Video Tools, Features & Master Techniques...")

@@ -6,6 +6,7 @@ import mimetypes
 import subprocess
 import urllib.request
 import urllib.error
+from src.ai_trainer import get_api_key, extract_json, get_active_models
 
 VIDEO_SIZES = {
     "16:9 (YouTube HD)": {"width": 1920, "height": 1080, "fps": 30},
@@ -18,21 +19,6 @@ VIDEO_SIZES = {
 
 MEMORY_FILE = "memory/learned_skills.json"
 MASTER_DB = "memory/master_knowledge.json"
-
-def get_api_key():
-    key = os.getenv("GEMINI_API_KEY")
-    if not key and os.path.exists(".env"):
-        with open(".env", "r") as f:
-            for line in f:
-                if line.startswith("GEMINI_API_KEY="):
-                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
-    return key
-
-def extract_json(text):
-    match = re.search(r'\{.*\}', text, re.DOTALL)
-    if match:
-        return json.loads(match.group(0))
-    return json.loads(text)
 
 def load_learned_skills():
     if os.path.exists(MEMORY_FILE):
@@ -111,31 +97,32 @@ def research_and_plan_video(prompt: str, media_paths: list, size_key: str, compo
     """
     parts.append({"text": system_prompt})
 
-    models_to_try = [
-        ("gemini-2.5-flash", True),
-        ("gemini-2.5-flash", False),
-        ("gemini-2.5-pro", False),
-    ]
+    available = get_active_models(api_key)
     raw_text = None
     last_err = ""
-    for model, search_flag in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        payload = {"contents": [{"parts": parts}]}
-        if search_flag:
-            payload["tools"] = [{"google_search": {}}]
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
-        )
-        try:
-            with urllib.request.urlopen(req) as resp:
-                result = json.loads(resp.read().decode("utf-8"))
-            raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+
+    for model in available:
+        for search_flag in ([True, False] if "gemini" in model else [False]):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            payload = {"contents": [{"parts": parts}]}
+            if search_flag:
+                payload["tools"] = [{"google_search": {}}]
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
+            )
+            try:
+                with urllib.request.urlopen(req) as resp:
+                    result = json.loads(resp.read().decode("utf-8"))
+                raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+                print(f"✨ Blueprint generated using: {model}")
+                break
+            except urllib.error.HTTPError as e:
+                last_err = f"{model} -> HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:150]}"
+                continue
+        if raw_text:
             break
-        except urllib.error.HTTPError as e:
-            last_err = f"{model} -> HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:150]}"
-            continue
 
     if not raw_text:
         raise RuntimeError(f"Failed to generate video blueprint: {last_err}")
