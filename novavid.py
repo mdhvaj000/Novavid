@@ -12,11 +12,10 @@ def main():
     print("\n=== 🎬 NOVAVID - 100% INTERCONNECTED LIVE AI VIDEO SYSTEM ===")
 
     if not check_live_internet():
-        print("❌ Error: Live internet connection is required. Please check your network.")
+        print("❌ Error: Live internet connection is required.")
         sys.exit(1)
     print("🟢 Live Internet Connection: ACTIVE & VERIFIED")
 
-    # Sync latest state with GitHub Cloud first
     subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=False)
 
     train_choice = input("\n🧠 Run Live Internet Self-Training on all AI Video Tools? (y/n) [default y]: ").strip().lower() or "y"
@@ -24,7 +23,9 @@ def main():
         train_novavid_on_internet()
 
     mem = load_unified_memory()
-    print(f"🔗 Unified Memory Synced: {len(mem['master'].get('global_ai_tools_studied', []))} Global AI Tools | {len(mem['skills']['learned_techniques'])} Learned Skills")
+    tools_count = len(mem['master'].get('global_ai_tools_studied', []))
+    skills_count = len(mem['skills']['learned_techniques'])
+    print(f"🔗 Unified Memory Synced: {tools_count} Global AI Tools | {skills_count} Learned Skills")
 
     prompt = input("\n✍️ Enter Video Topic / Detailed Prompt: ").strip()
     if not prompt:
@@ -81,49 +82,25 @@ def main():
     with open("output/current_blueprint.json", "w", encoding="utf-8") as f:
         json.dump(blueprint, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ Blueprint Ready: {blueprint.get('title', 'Novavid Project')} ({le
-cat << 'EOF' > .github/workflows/render.yml
-name: Novavid Live Cloud Video Render
+    title = blueprint.get('title', 'Novavid Project')
+    scene_count = len(blueprint.get('scenes', []))
+    print(f"✅ Blueprint Ready: {title} ({scene_count} Scenes)")
 
-on:
-  push:
-    paths:
-      - 'output/current_blueprint.json'
-      - 'inputs/**'
-  workflow_dispatch:
+    print("\n☁️ Step 2/3: Syncing All Modules, Memory & Blueprint to GitHub Cloud...")
+    subprocess.run(["git", "add", "inputs/", "output/current_blueprint.json", "memory/", "src/", "novavid.py"], check=True)
+    subprocess.run(["git", "commit", "-m", f"Live Cloud Render: {title}"], check=True)
+    subprocess.run(["git", "push", "origin", "main"], check=True)
 
-jobs:
-  render-video:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Interconnected Repository
-        uses: actions/checkout@v4
+    print("\n⏳ Step 3/3: Watching Live GitHub Cloud Render & Auto-Downloading Video...")
+    time.sleep(5)
+    subprocess.run(["gh", "run", "watch"], check=False)
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+    os.makedirs("/sdcard/Download/Novavid", exist_ok=True)
+    dl = subprocess.run(["gh", "run", "download", "-n", "Novavid-Final-Video", "-D", "/sdcard/Download/Novavid/"], check=False)
+    if dl.returncode == 0:
+        print("\n🎉 SUCCESS! Saved at: /sdcard/Download/Novavid/Novavid_Final_Video.mp4")
+    else:
+        print("\n👉 Run `gh run list` anytime to check or download.")
 
-      - name: Install FFmpeg & Edge-TTS
-        run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install edge-tts
-
-      - name: Sync Live AI Training on Cloud
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          python -m src.ai_trainer
-
-      - name: Render 5-10 Minute Interconnected Video
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          python -m src.video_builder
-
-      - name: Upload Final Video Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Novavid-Final-Video
-          path: output/Novavid_Final_Video.mp4
-          retention-days: 7
+if __name__ == "__main__":
+    main()
