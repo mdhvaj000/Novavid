@@ -1,43 +1,122 @@
 {
-  "title": "Hum Koi Mandir Ka Ghanta Hai - Multiverse Remix",
-  "character_and_style_bible": "Character from character.jpg: South Asian man with neat dark beard, wearing a vibrant multi-colored jester hat with pom-poms, red sunglasses, neon-green hoodie with metallic cyberpunk shoulder and elbow armor, a large silver chain with a 'MR. KHILAJI' nameplate necklace. Lighting: Bright studio flat lighting blending seamlessly into the cinematic moody interior tones of the original source video. Resolution: 1920x1080, 16:9 cinematic grade.",
-  "new_learned_skills": [
-    "Executing deepfake character replacement on compressed mobile source videos while maintaining original audio tracks intact.",
-    "Mapping complex cyberpunk street fashion props onto historical comedic Bollywood meme clips without breaking motion tracking.",
-    "Synchronizing multi-frame stable character embeddings across rapid 1.5-second slapstick cuts in 10-minute long-form video structures."
-  ],
+  "title": "THE PAST IS DATA, THE PRESENT IS POWER, THE FUTURE IS CREATION",
+  "selected_size": "9:16 (Instagram Reels)",
+  "selected_language": "Hindi",
+  "strict_color_palette": ["pink", "yellow", "blue", "green"],
   "scenes": [
     {
       "scene_number": 1,
-      "duration_sec": 3,
-      "narration": "Humko maaro! Humko zinda mat chhodo saalon!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "South Asian man with dark beard, wearing a multi-colored jester hat, red sunglasses, neon green hoodie with metallic cyberpunk shoulder armor, and 'MR. KHILAJI' chain, expressing extreme distress and shouting while grabbed by an unseen attacker in a dimly lit room, cinematic 35mm lens, shallow depth of field, 1920x1080",
-      "composition_effect": "full_screen",
-      "transition": "dissolve"
+      "duration": 8,
+      "narration": "जो बीत गया… वह समय की रिकॉर्ड हुई कहानी है।",
+      "ai_visual_prompt": "Ultra-cinematic vertical sci-fi time tunnel stretching through space, glowing holographic particles along a timeline, rotating giant digital clock behind a transparent quantum glass barrier, strictly using ONLY pink, yellow, blue, and green lighting and colors, volumetric lighting, 8K, 9:16 vertical, no watermark"
     },
     {
       "scene_number": 2,
-      "duration_sec": 3,
-      "narration": "Hum koi mandir ka ghanta hai ki koi bhi aa ke baja jata hai?",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Close-up profile shot of the same man from character.jpg wearing a vibrant jester hat, red sunglasses, and neon green cyberpunk hoodie, looking indignant and shouting with passionate facial micro-expressions, moody chiaroscuro lighting, dark interior background, cinematic 8K",
-      "composition_effect": "full_screen",
-      "transition": "fade"
+      "duration": 8,
+      "narration": "लेकिन रिकॉर्ड हो चुका अतीत… वर्तमान से संपादित नहीं किया जा सकता।",
+      "ai_visual_prompt": "Futuristic time-control laboratory, scientist touching a holographic timeline protected by a glowing pink digital lock displaying PAST DATA READ ONLY, strictly using ONLY pink, yellow, blue, and green neon illumination, 8K cinematic push-in, 9:16 vertical"
     },
     {
       "scene_number": 3,
-      "duration_sec": 4,
-      "narration": "Yeh railway ki hartal kab khatam hogi aaah!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Medium close-up of the jester-hat-wearing cyberpunk character with neon green hoodie and silver nameplate chain, throwing his head back in dramatic comedic anguish, yelling with wide-open mouth, professional color grade, Kodak Vision3 5207, sharp face focus",
-      "composition_effect": "full_screen",
-      "transition": "fade"
+      "duration": 8,
+      "narration": "लेकिन भविष्य… अभी अनेक संभावनाओं का खुला ब्रह्मांड है।",
+      "ai_visual_prompt": "Massive glowing timeline reaching into space and splitting into thousands of branching probability pathways projected by an AI supercomputer, strictly using ONLY pink, yellow, blue, and green glowing energy particles, 8K vertical sci-fi"
+    },
+    {
+      "scene_number": 4,
+      "duration": 8,
+      "narration": "सही निर्णय और प्रयास… भविष्य की संभावनाओं को बेहतर बना सकते हैं।",
+      "ai_visual_prompt": "AI scientist optimizing thousands of branching timelines on a holographic control interface, pathways transforming into bright yellow and green futuristic city structures, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 5,
+      "duration": 8,
+      "narration": "बीती हुई गलतियाँ… असफलता नहीं, सुधार का डेटा हैं।",
+      "ai_visual_prompt": "Futuristic scientific laboratory where a sleek robot analyzes floating holographic error equations transforming into organized green and blue scientific data blocks, strictly using ONLY pink, yellow, blue, and green lighting, 8K vertical"
+    },
+    {
+      "scene_number": 6,
+      "duration": 8,
+      "narration": "डेटा का विश्लेषण करो… अनुभव को ज्ञान में बदलो।",
+      "ai_visual_prompt": "Futuristic 3D neural network brain with pink nodes reconnecting into vibrant green, blue, and yellow glowing synaptic pathways, machine learning visualization, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 7,
+      "duration": 8,
+      "narration": "पुराने दर्द का गुरुत्व छोड़ो… और नई दिशा में आगे बढ़ो।",
+      "ai_visual_prompt": "Futuristic spacecraft escaping the gravitational pull of a pink and blue stormy planet, accelerating toward a brilliant yellow and green luminous planet surrounded by stars, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 8,
+      "duration": 8,
+      "narration": "अपनी क्षमता पहचानो… और खुद पर विश्वास बनाए रखो।",
+      "ai_visual_prompt": "Confident astronaut standing on a futuristic mountain above clouds, glowing blue, green, pink, and yellow neural network inside helmet visor looking at a bright yellow horizon, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 9,
+      "duration": 8,
+      "narration": "हर नया दिन… समय का एक नया चक्र है।",
+      "ai_visual_prompt": "Planet Earth rotating in space surrounded by a holographic digital calendar ring, glowing blue, green, pink, and yellow orbital energy waves activating a new cycle, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 10,
+      "duration": 8,
+      "narration": "नई उम्मीद… संभावनाओं को नई ऊर्जा देती है।",
+      "ai_visual_prompt": "Digital tunnel filled with floating blue and pink equations opening into a brilliant yellow and green futuristic metropolis filled with glowing energy particles, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 11,
+      "duration": 8,
+      "narration": "रुकना नहीं… ज्ञान, प्रयास और गति के साथ आगे बढ़ना है।",
+      "ai_visual_prompt": "Advanced humanoid robot walking confidently through a giant technological corridor, each step illuminating green, yellow, blue, and pink holographic floor panels and velocity symbols, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 12,
+      "duration": 8,
+      "narration": "तुम्हारा भविष्य… तुम्हारी जीवन-यात्रा का अगला सिस्टम है।",
+      "ai_visual_prompt": "Person standing before a holographic life journey interface with glowing milestones connecting into a luminous pathway toward a futuristic world, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 13,
+      "duration": 8,
+      "narration": "ज्ञान, मेहनत और सही फैसलों से जीवन को सुंदर बनाया जा सकता है।",
+      "ai_visual_prompt": "Futuristic planetary terraforming transformation, lush green gardens, blue rivers, yellow solar towers, and pink bioluminescent trees rising into a peaceful eco-city, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 14,
+      "duration": 8,
+      "narration": "अतीत का डेटा… भविष्य की बुद्धिमत्ता बनता है।",
+      "ai_visual_prompt": "Enormous AI knowledge archive library with millions of floating holographic records and data fragments converging into a glowing yellow, blue, green, and pink knowledge crystal, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 15,
+      "duration": 8,
+      "narration": "वर्तमान… वह एकमात्र समय है जहाँ तुम्हारे निर्णय सक्रिय हैं।",
+      "ai_visual_prompt": "Time machine control room with pink locked past timeline, blue active present console touched by a human hand, and yellow-green branching future holograms, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 16,
+      "duration": 8,
+      "narration": "भविष्य… अनेक संभावनाओं का खुला गणित है।",
+      "ai_visual_prompt": "Enormous branching quantum timeline extending across the universe revealing futuristic cities and civilizations, strictly using ONLY pink, yellow, blue, and green glowing energy streams, 8K vertical"
+    },
+    {
+      "scene_number": 17,
+      "duration": 8,
+      "narration": "आज के कर्म… कल के परिणामों का निर्माण करते हैं।",
+      "ai_visual_prompt": "Human hand planting a glowing yellow and green digital seed into the ground, growing roots and blooming into a luminous futuristic tree transforming the landscape, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 18,
+      "duration": 8,
+      "narration": "सीख, प्रयास और निर्णय… भविष्य के निर्माण की शक्तियाँ हैं।",
+      "ai_visual_prompt": "Giant holographic mathematical equation FUTURE = PRESENT + EFFORT + LEARNING + DECISIONS in space surrounded by neural networks and quantum particles, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
+    },
+    {
+      "scene_number": 19,
+      "duration": 8,
+      "narration": "अतीत से सीखो… वर्तमान में जियो… और अपने कर्मों से भविष्य बनाओ।",
+      "ai_visual_prompt": "Breathtaking sci-fi finale, human silhouette standing on a futuristic mountain overlooking a magnificent yellow and green civilization, blue energy core beneath feet, pink and blue timeline behind, strictly using ONLY pink, yellow, blue, and green colors, 8K vertical"
     }
-  ],
-  "selected_size": "16:9 (YouTube HD)",
-  "selected_language": "Hindi"
+  ]
 }
