@@ -11,27 +11,26 @@
     "FFmpeg Advanced Filters"
   ],
   "continuity_master_rules": [
-    "Use persistent LoRA weights and fixed character seed embeddings across all multi-scene generations to guarantee 100% face and attire consistency.",
-    "Maintain identical environmental depth maps and camera focal lengths (e.g., 35mm anamorphic) across scene transitions to prevent background jumping.",
-    "Lock reference audio profiles via ElevenLabs voice cloning with a strict stability setting of 0.75 and clarity boost enabled for continuous vocal timbre.",
-    "Enforce a master color reference frame at index 0 of every sub-shot to anchor post-generation color grading and maintain unified lighting temperature.",
-    "Utilize temporal latent blending between sequential generation windows to eliminate micro-jitter and maintain smooth motion vectors."
+    "Lock character latent identity vectors across all seed generation nodes using explicit reference face embeddings.",
+    "Maintain uniform keyframe lighting setups by referencing primary HDRI dome maps and directional bounce vectors in text prompts.",
+    "Enforce consistent background architecture through shared depth-map controlnets and persistent 3D spatial layout embeddings.",
+    "Synchronize voice tone, pitch, and acoustic room impulses globally across scenes utilizing cloned ElevenLabs profiles paired with matching impulse responses."
   ],
   "cinematic_prompt_formulas": [
-    "Subject Description + Action/Emotion + Lighting (e.g., volumetric cinematic rim light) + Camera Movement (e.g., slow dolly-in) + Lens/Style (e.g., shot on 35mm Arri Alexa, anamorphic lens flare, photorealistic 8k) + Pacing Tag.",
-    "Setting Environment + Atmospheric Effects (e.g., floating dust motes, heavy fog) + Color Palette (e.g., teal and orange grading) + Composition Rule (e.g., rule of thirds, deep focus) + Continuity Hash Identifier."
+    "[Subject description] + [exact facial expression] + [clothing texture & color] + [lighting style & direction] + [camera angle, lens focal length, movement] + [background environment] + [color grading LUT reference]",
+    "[Action sequence verb] + [character ID anchor] + [framing rule of thirds] + [depth of field aperture] + [ambient audio cue] + [emotional resonance descriptor]"
   ],
   "editing_and_pacing_secrets": [
-    "Implement high-retention hooks within the first 3 seconds utilizing dynamic motion vectors and rapid auditory shifts to bypass viewer drop-off.",
-    "Apply automated sidechain audio ducking on background scores whenever dialogue tracks or crucial sound effects cross -18dB.",
-    "Vary shot duration dynamically between 1.5 seconds for high-action sequences and 6 seconds for emotional establishing shots to regulate cognitive load.",
-    "Use intelligent match cuts driven by audio transients and motion flow rather than hard timecode cuts to preserve spatial awareness."
+    "Implement high-impact dynamic retention hooks within the first 3 seconds utilizing fast cuts, startling audio transients, and intense visual motion.",
+    "Apply precise audio ducking (-18dB under dialogue) to ensure crisp vocal clarity while maintaining rich cinematic soundscapes.",
+    "Vary shot lengths based on cognitive load: 1.5 to 3 seconds for action sequences, 4 to 7 seconds for emotional dialog scenes.",
+    "Utilize invisible match cuts driven by directional motion vectors to sustain viewer immersion across scene transitions."
   ],
   "ffmpeg_pro_techniques": [
-    "ffmpeg -i input.mp4 -vf \"zoompan=z='min(zoom+0.0015,1.5)':d=750:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1920x1080\" -c:v libx264 -crf 18 output_kenburns.mp4",
-    "ffmpeg -i input.mp4 -vf \"xfade=transition=fade:duration=1:offset=9\" output_transition.mp4",
-    "ffmpeg -i video.mp4 -i audio.wav -filter_complex \"[1:a]asplit[a1][a2];[0:a][a1]sidechaincompress=threshold=0.03:ratio=4[audio_out]\" -map 0:v -map \"[audio_out]\" output_ducked.mp4",
-    "ffmpeg -i input.mp4 -vf \"drawtext=text='NOVAVID PRO':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=h-th-50:box=1:boxcolor=black@0.5:boxborderw=10\" -codec:a copy output_typography.mp4"
+    "ffmpeg -i input.mp4 -vf \"zoompan=z='min(zoom+0.0015,1.5)':d=700:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)',fps=30\" -c:v libx264 -crf 18 output_zoom.mp4",
+    "ffmpeg -i input.mp4 -vf \"fade=t=in:st=0:d=1,fade=t=out:st=9:d=1\" -c:a copy output_fade.mp4",
+    "ffmpeg -i video.mp4 -i audio.wav -filter_complex \"[1:a]acompressor,volume=0.8[a1];[0:a][a1]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=250[outa]\" -map 0:v -map \"[outa]\" output_ducked.mp4",
+    "ffmpeg -i input.mp4 -vf \"drawtext=text='NOVAVID PRODUCTION':fontfile=/fonts/Cinematic.ttf:fontsize=64:fontcolor=white:x=(w-text_w)/2:y=h-th-50:enable='between(t,1,5)'\" -codec:a copy output_title.mp4"
   ],
-  "last_trained": "2026-11-30 22:54:02"
+  "last_trained": "2026-12-01 09:50:42"
 }
