@@ -1,3 +1,4 @@
+from src.character_swapper import swap_character_preserve_voice
 import os
 import time
 import json
@@ -140,6 +141,9 @@ def get_audio_duration(audio_path: str) -> float:
     return float(res.stdout.strip())
 
 def build_full_video(blueprint_path="output/current_blueprint.json"):
+    # Priority Mode: Video Character Replacement with Original Voiceover Intact
+    if swap_character_preserve_voice("inputs/source_video.mp4", "inputs/character.jpg", "output/Novavid_Final_Video.mp4"):
+        return
     with open(blueprint_path, "r", encoding="utf-8") as f:
         plan = json.load(f)
 
