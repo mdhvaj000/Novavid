@@ -6,31 +6,32 @@
     "Kling AI",
     "LTX-Video",
     "Wan 2.1",
-    "HeyGen",
-    "ElevenLabs",
-    "FFmpeg Advanced Filters"
+    "HeyGen Avatar IV",
+    "ElevenLabs Voice Design & Multilingual v2",
+    "FFmpeg Advanced Filtergraphs"
   ],
   "continuity_master_rules": [
-    "Lock character latent identity vectors across all seed generation nodes using explicit reference face embeddings.",
-    "Maintain uniform keyframe lighting setups by referencing primary HDRI dome maps and directional bounce vectors in text prompts.",
-    "Enforce consistent background architecture through shared depth-map controlnets and persistent 3D spatial layout embeddings.",
-    "Synchronize voice tone, pitch, and acoustic room impulses globally across scenes utilizing cloned ElevenLabs profiles paired with matching impulse responses."
+    "Lock seed values and apply LoRA fine-tuning for persistent face and wardrobe representation across all prompt nodes",
+    "Maintain a centralized embedding library of character keyframes and depth maps to pass as reference inputs between scene transitions",
+    "Enforce strict lighting profiles via prompt tokens (e.g., volumetric Rembrandt lighting, 5600K key) to prevent color temperature drift",
+    "Use stable background asset libraries and projection mapping references to ensure environmental geometry remains identical across camera cuts",
+    "Implement uniform audio ambiance tracks and dialogue impulse responses to ground multi-scene vocal continuity"
   ],
   "cinematic_prompt_formulas": [
-    "[Subject description] + [exact facial expression] + [clothing texture & color] + [lighting style & direction] + [camera angle, lens focal length, movement] + [background environment] + [color grading LUT reference]",
-    "[Action sequence verb] + [character ID anchor] + [framing rule of thirds] + [depth of field aperture] + [ambient audio cue] + [emotional resonance descriptor]"
+    "[Subject Description] + [Action/Emotion] + [Camera Movement: e.g., slow tracking shot, 35mm anamorphic lens] + [Lighting: e.g., moody chiaroscuro, rim light] + [Environment/Background] + [Color Grade: e.g., teal and orange, Kodak Vision3 5207]",
+    "[Shot Scale: Extreme Close-Up] + [Character Focus] + [Subtle Micro-Expression] + [Shallow Depth of Field f/1.4] + [Acoustic Atmosphere Prompt] + [Temporal Anchor Tag]"
   ],
   "editing_and_pacing_secrets": [
-    "Implement high-impact dynamic retention hooks within the first 3 seconds utilizing fast cuts, startling audio transients, and intense visual motion.",
-    "Apply precise audio ducking (-18dB under dialogue) to ensure crisp vocal clarity while maintaining rich cinematic soundscapes.",
-    "Vary shot lengths based on cognitive load: 1.5 to 3 seconds for action sequences, 4 to 7 seconds for emotional dialog scenes.",
-    "Utilize invisible match cuts driven by directional motion vectors to sustain viewer immersion across scene transitions."
+    "Implement the Rule of Thirds and dynamic visual hooks within the first 3 seconds of every 30-second scene block to eliminate drop-off",
+    "Utilize intelligent audio ducking at -18dB sidechained to dialogue stems to ensure crisp, intelligible voiceovers over immersive score elements",
+    "Alternate shot cadences dynamically: rapid 1.5-second montage cuts for action sequences, transitioning to sustained 8-12 second single takes for emotional resonance",
+    "Integrate subconscious visual motifs and recurring color accents to guide spectator focus and improve cognitive retention across long-form video"
   ],
   "ffmpeg_pro_techniques": [
-    "ffmpeg -i input.mp4 -vf \"zoompan=z='min(zoom+0.0015,1.5)':d=700:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)',fps=30\" -c:v libx264 -crf 18 output_zoom.mp4",
-    "ffmpeg -i input.mp4 -vf \"fade=t=in:st=0:d=1,fade=t=out:st=9:d=1\" -c:a copy output_fade.mp4",
-    "ffmpeg -i video.mp4 -i audio.wav -filter_complex \"[1:a]acompressor,volume=0.8[a1];[0:a][a1]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=250[outa]\" -map 0:v -map \"[outa]\" output_ducked.mp4",
-    "ffmpeg -i input.mp4 -vf \"drawtext=text='NOVAVID PRODUCTION':fontfile=/fonts/Cinematic.ttf:fontsize=64:fontcolor=white:x=(w-text_w)/2:y=h-th-50:enable='between(t,1,5)'\" -codec:a copy output_title.mp4"
+    "ffmpeg -i input.mp4 -vf 'zoompan=z=\\'min(zoom+0.0015,1.5)\\':d=750:x=\\'iw/2-(iw/zoom/2)\\':y=\\'ih/2-(ih/zoom/2)\\',fps=30' -c:v libx264 -crf 18 output.mp4",
+    "ffmpeg -i input.mp4 -vf 'fade=t=in:st=0:d=1,fade=t=out:st=29:d=1,format=yuv420p' -c:v libx264 -c:a aac output_fade.mp4",
+    "ffmpeg -i video.mp4 -i audio.wav -filter_complex '[1:a]asplit[a1][a2];[0:a][a2]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=250[ducked];[ducked]volume=2.5[aout]' -map 0:v -map '[aout]' -c:v copy output_final.mp4",
+    "ffmpeg -i input.mp4 -vf 'drawtext=text=\\'NOVAVID PRO\\':fontfile=/fonts/Roboto-Bold.ttf:fontsize=32:fontcolor=white@0.8:x=w-tw-50:y=h-th-50:box=1:boxcolor=black@0.5:boxborderw=10' -c:v libx264 -crf 18 output_watermarked.mp4"
   ],
-  "last_trained": "2026-12-01 09:50:42"
+  "last_trained": "2026-12-01 18:57:34"
 }

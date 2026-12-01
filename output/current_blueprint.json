@@ -1,133 +1,43 @@
 {
-  "title": "The Ultimate Misadventures of Rangeela Raja — A 5-Minute Non-Stop Indian Slapstick Comedy",
-  "character_and_style_bible": "An Indian male clown named Rangeela Raja with short dark hair, well-groomed beard, wearing sunglasses, a propeller beanie cap with multi-colored panels, a yellow button-down shirt covered in vibrant blue, red, and purple polka dots, a red polka-dot bow tie, bright red suspenders, colorful checkered plaid trousers, striped socks, and oversized clown shoes with yellow uppers and red toe caps against a bright chroma green background.",
+  "title": "Hum Koi Mandir Ka Ghanta Hai - Multiverse Remix",
+  "character_and_style_bible": "Character from character.jpg: South Asian man with neat dark beard, wearing a vibrant multi-colored jester hat with pom-poms, red sunglasses, neon-green hoodie with metallic cyberpunk shoulder and elbow armor, a large silver chain with a 'MR. KHILAJI' nameplate necklace. Lighting: Bright studio flat lighting blending seamlessly into the cinematic moody interior tones of the original source video. Resolution: 1920x1080, 16:9 cinematic grade.",
   "new_learned_skills": [
-    "Integrating live internet metadata with specific regional comedic timing and high-contrast color grading for slapstick Indian web shorts.",
-    "Structuring 360-second high-pacing continuous slapstick narratives with recurring visual gags and audio ducking.",
-    "Synchronizing Gujarati voiceover dialogue tempos with rapid 2-to-4-second visual cuts and exaggerated physical comedy action prompts."
+    "Executing deepfake character replacement on compressed mobile source videos while maintaining original audio tracks intact.",
+    "Mapping complex cyberpunk street fashion props onto historical comedic Bollywood meme clips without breaking motion tracking.",
+    "Synchronizing multi-frame stable character embeddings across rapid 1.5-second slapstick cuts in 10-minute long-form video structures."
   ],
   "scenes": [
     {
       "scene_number": 1,
-      "duration_sec": 15,
-      "narration": "અરે ભાઈઓ અને બહેનો! મળો આપણા અનોખા રંગીલા રાજાને, જે મસ્તી અને તોફાનનો અસલી રાજા છે!",
-      "visual_type": "attached_media",
-      "media_filename": "character.jpg",
-      "ai_visual_prompt": "An Indian male clown with short dark hair, well-groomed beard, wearing sunglasses, a propeller beanie cap, yellow polka-dot shirt, red bow tie, red suspenders, colorful checkered plaid trousers, and oversized clown shoes standing against a bright green background, medium full shot, sharp focus, cinematic lighting.",
+      "duration_sec": 3,
+      "narration": "Humko maaro! Humko zinda mat chhodo saalon!",
+      "visual_type": "ai_generated",
+      "media_filename": null,
+      "ai_visual_prompt": "South Asian man with dark beard, wearing a multi-colored jester hat, red sunglasses, neon green hoodie with metallic cyberpunk shoulder armor, and 'MR. KHILAJI' chain, expressing extreme distress and shouting while grabbed by an unseen attacker in a dimly lit room, cinematic 35mm lens, shallow depth of field, 1920x1080",
       "composition_effect": "full_screen",
       "transition": "dissolve"
     },
     {
       "scene_number": 2,
-      "duration_sec": 20,
-      "narration": "આજનો દિવસ સામાન્ય નથી, કારણ કે રાજાજી કાંઈક મોટું અને ખતરનાક કરવાના છે!",
+      "duration_sec": 3,
+      "narration": "Hum koi mandir ka ghanta hai ki koi bhi aa ke baja jata hai?",
       "visual_type": "ai_generated",
       "media_filename": null,
-      "ai_visual_prompt": "Cinematic shot of Rangeela Raja from character.jpg marching dynamically forward on a vibrant green screen studio stage, propeller spinning rapidly on his beanie, comical slip-and-slide setup, dramatic studio lighting, 8K resolution, photorealistic.",
-      "composition_effect": "ken_burns_zoom",
+      "ai_visual_prompt": "Close-up profile shot of the same man from character.jpg wearing a vibrant jester hat, red sunglasses, and neon green cyberpunk hoodie, looking indignant and shouting with passionate facial micro-expressions, moody chiaroscuro lighting, dark interior background, cinematic 8K",
+      "composition_effect": "full_screen",
       "transition": "fade"
     },
     {
       "scene_number": 3,
-      "duration_sec": 25,
-      "narration": "કેળાની છાલ પર પગ મૂકતા જ રાજાજી હવામાં ઉડવા લાગ્યા અને સીધા જ પાણીના ટબમાં ધબાકો!",
+      "duration_sec": 4,
+      "narration": "Yeh railway ki hartal kab khatam hogi aaah!",
       "visual_type": "ai_generated",
       "media_filename": null,
-      "ai_visual_prompt": "Slapstick comedy action sequence of Rangeela Raja from character.jpg slipping on a banana peel, mid-air acrobatic spin in his checkered pants and polka-dot shirt, high-speed shutter, dramatic studio lighting, 8K.",
-      "composition_effect": "slow_pan",
-      "transition": "zoomin"
-    },
-    {
-      "scene_number": 4,
-      "duration_sec": 30,
-      "narration": "પણ હિંમત ક્યાં હારે? પાણીમાંથી બહાર નીકળીને સીધા જ કેળાની લારી પર હુમલો!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Rangeela Raja from character.jpg dripping wet with propeller beanie spinning, standing triumphantly on a fruit cart holding a single banana with exaggerated joyful expression, bright cinematic lighting, 8K.",
+      "ai_visual_prompt": "Medium close-up of the jester-hat-wearing cyberpunk character with neon green hoodie and silver nameplate chain, throwing his head back in dramatic comedic anguish, yelling with wide-open mouth, professional color grade, Kodak Vision3 5207, sharp face focus",
       "composition_effect": "full_screen",
-      "transition": "dissolve"
-    },
-    {
-      "scene_number": 5,
-      "duration_sec": 30,
-      "narration": "આખી બજારમાં દોડધામ મચી ગઈ! કોઈ પતંગ પકડવા દોડે તો કોઈ રાજાજીની પાછળ!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Fast-paced motion blur tracking shot of Rangeela Raja from character.jpg sprinting through a colorful Indian street market in his oversized clown shoes and checkered trousers, vibrant colors, cinematic depth of field.",
-      "composition_effect": "ken_burns_zoom",
-      "transition": "fade"
-    },
-    {
-      "scene_number": 6,
-      "duration_sec": 30,
-      "narration": "અચાનક એક મોટો પોપટ આવીને રાજાજીની ટોપી પર બેસી ગયો અને પ્રોપેલર ફેરવવા લાગ્યો!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Close-up of Rangeela Raja from character.jpg looking cross-eyed upward at a brightly colored talking parrot perched on his propeller beanie cap, sharp details, studio lighting, 8K.",
-      "composition_effect": "blur_background",
-      "transition": "wipeleft"
-    },
-    {
-      "scene_number": 7,
-      "duration_sec": 30,
-      "narration": "ટોપીનું પ્રોપેલર એટલું ઝડપથી ફર્યું કે રાજાજી જમીનથી બે ફૂટ ઊંચે અધ્ધર થઈ ગયા!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Rangeela Raja from character.jpg levitating slightly off the ground with his propeller beanie spinning like a helicopter rotor, arms flailing comically, vibrant checkered pants, bright studio backdrop, 8K.",
-      "composition_effect": "full_screen",
-      "transition": "zoomin"
-    },
-    {
-      "scene_number": 8,
-      "duration_sec": 30,
-      "narration": "હવામાં ફરતા ફરતા રાજાજીએ આકાશમાં જ રંગબેરંગી ફુગ્ગાઓ ફોડી નાખ્યા!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Action shot of Rangeela Raja floating mid-air popping colorful balloons with a pin attached to his red bow tie, wearing the exact outfit from character.jpg, confetti exploding everywhere, cinematic lighting.",
-      "composition_effect": "ken_burns_zoom",
-      "transition": "dissolve"
-    },
-    {
-      "scene_number": 9,
-      "duration_sec": 30,
-      "narration": "જમીન પર પાછા પડતી વખતે સીધા જ કેક ઉપર લેન્ડિંગ! વાહ ભાઈ વાહ!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Slapstick comedic landing of Rangeela Raja face-first into a massive multi-tier cream cake, cake frosting covering his sunglasses and beard, wearing the polka-dot shirt and checkered pants from character.jpg, studio lights, 8K.",
-      "composition_effect": "full_screen",
-      "transition": "fade"
-    },
-    {
-      "scene_number": 10,
-      "duration_sec": 30,
-      "narration": "કેકમાંથી મોઢું બહાર કાઢીને રાજાજીએ આંખ મારી અને બોલ્યા - પિક્ચર અભી બાકી હૈ મેરે દોસ્ત!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Medium close-up of Rangeela Raja covered in cake frosting, winking through his sunglasses, pointing finger forward with a mischievous grin, faithful to character.jpg attire, bright studio lighting, 8K.",
-      "composition_effect": "slow_pan",
-      "transition": "zoomin"
-    },
-    {
-      "scene_number": 11,
-      "duration_sec": 30,
-      "narration": "બધા બાળકો હસી હસીને લોટપોટ થઈ ગયા અને રાજાજી માટે જોરદાર તાલીઓ પાડી!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Wide shot of Rangeela Raja taking a theatrical bow on a stage surrounded by cheering children, confetti falling, wearing his full clown costume from character.jpg, warm cinematic stage lighting, 8K.",
-      "composition_effect": "full_screen",
-      "transition": "fade"
-    },
-    {
-      "scene_number": 12,
-      "duration_sec": 40,
-      "narration": "આ હતી રંગીલા રાજાની અનોખી અને મજેદાર સફર. ફરી મળીશું નવી ધમાલ સાથે, ગુડબાય!",
-      "visual_type": "ai_generated",
-      "media_filename": null,
-      "ai_visual_prompt": "Rangeela Raja waving goodbye to the camera while spinning his propeller beanie, striking a final classic comedy pose in his yellow polka-dot shirt, red suspenders, and checkered trousers from character.jpg, soft fade to black outro, 8K.",
-      "composition_effect": "blur_background",
       "transition": "fade"
     }
   ],
   "selected_size": "16:9 (YouTube HD)",
-  "selected_language": "Gujarati"
+  "selected_language": "Hindi"
 }
