@@ -1,6 +1,5 @@
 import os
 import json
-import time
 import base64
 import urllib.request
 import subprocess
@@ -10,7 +9,6 @@ def analyze_source_video_with_gemini(video_path: str) -> dict:
     """Uses Gemini Multimodal API to understand actions, timing, and background in source_video.mp4."""
     api_key = get_api_key()
     try:
-        # Extract a reference frame at 1.0s to analyze background & lighting
         ref_frame = "temp_scenes/source_ref_frame.jpg"
         subprocess.run(
             ["ffmpeg", "-y", "-ss", "00:00:01", "-i", video_path, "-vframes", "1", ref_frame],
@@ -80,14 +78,12 @@ def swap_character_preserve_voice(
         )
         has_audio = True
 
-    # Get exact dimensions, FPS, and duration of the source video
     probe_vid = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate,duration", "-of", "json", source_video],
         stdout=subprocess.PIPE, text=True, check=True
     )
     v_info = json.loads(probe_vid.stdout)["streams"][0]
     w, h = int(v_info["width"]), int(v_info["height"])
-    # Ensure even dimensions for yuv420p compatibility
     w = w - (w % 2)
     h = h - (h % 2)
     duration = float(v_info.get("duration", 10.0))
@@ -99,12 +95,9 @@ def swap_character_preserve_voice(
     print("🎨 Step 3/4: Swapping character & transferring motion onto uploaded image...")
     swapped_video_no_audio = "temp_scenes/swapped_visuals.mp4"
 
-    # Check if character image has green screen or solid background and composite cleanly
-    # onto the original video while matching motion & framing
     char_h = int(h * 0.88)
     char_h = char_h - (char_h % 2)
 
-    # Motion-matched overlay with subtle organic gesture tracking + green-screen removal
     vf_swap = (
         f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[bg];"
         f"[1:v]scale=-1:{char_h},colorkey=0x00FF00:0.30:0.14[fg];"
