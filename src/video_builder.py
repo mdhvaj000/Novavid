@@ -176,13 +176,22 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
         user_media = scene.get("media_filename")
         user_media_path = os.path.join("inputs", user_media) if user_media else ""
 
-        if scene["visual_type"] == "attached_media" and os.path.exists(user_media_path):
-            if user_media_path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
-                animate_heygen_talking_avatar(user_media_path, audio_file, final_scene, exact_duration, w, h)
-                scene_files.append(final_scene)
-                continue
-            else:
-                format_media_clip(user_media_path, formatted_video, exact_duration, size_key)
+        char_ref = os.path.join("inputs", "character.jpg")
+        if (scene["visual_type"] == "attached_media" and os.path.exists(user_media_path)) or os.path.exists(char_ref):
+            active_photo = user_media_path if os.path.exists(user_media_path) else char_ref
+            bg_prompt = f"{scene.get('ai_visual_prompt', 'Vibrant Indian village and colorful comedy set')}, empty background scene without people, 8k cinema"
+            generate_leonardo_style_image(bg_prompt, raw_visual, w, h)
+            vf_chroma = (
+                f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[bg];"
+                f"[1:v]scale=-1:{int(h*0.88)},colorkey=0x00FF00:0.28:0.12[fg];"
+                f"[bg][fg]overlay=(W-w)/2:H-h:format=auto,eq=contrast=1.06:saturation=1.12"
+            )
+            cmd_ck = [
+                "ffmpeg", "-y", "-loop", "1", "-i", raw_visual, "-loop", "1", "-i", active_photo,
+                "-filter_complex", vf_chroma, "-t", str(exact_duration), "-r", "30",
+                "-c:v", "libx264", "-preset", "ultrafast", formatted_video
+            ]
+            subprocess.run(cmd_ck, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         else:
             full_prompt = f"{scene.get('ai_visual_prompt', '')}. Style bible: {style_bible}"
             if generate_veo_or_motion_video(full_prompt, raw_veo_mp4, exact_duration, w, h):
