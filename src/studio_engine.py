@@ -90,7 +90,7 @@ def format_media_clip(input_path: str, output_path: str, duration: float, size_k
 
     if is_image:
         if effect == "ken_burns_zoom":
-            vf = f"scale={w*2}:{h*2},zoompan=z='min(zoom+0.0015,1.5)':d={int(duration*fps)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h},fps={fps}"
+            vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps}"
         else:
             vf = (
                 f"split[orig][copy];"
