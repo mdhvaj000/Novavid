@@ -1,7 +1,7 @@
 from src.system_core import call_live_gemini, save_unified_memory, MASTER_DB
 
 def train_novavid_on_internet():
-    print("🌐 Novavid AI Trainer: Connecting live to the internet to study all AI Video Tools & Master Techniques...")
+    print("🌐 Novavid AI Trainer: Connecting live to the internet to study HeyGen, Kling AI, Google Veo, Leonardo AI, and Runway Gen-3 cinematography techniques...")
 
     training_prompt = """
     You are the Chief AI Architect & Master Film Director training 'Novavid' to become the world's best 5-10 minute AI video generator.
