@@ -9,9 +9,8 @@ from src.system_core import get_api_key, load_unified_memory
 from src.studio_engine import create_voiceover, format_media_clip
 
 def generate_veo_or_motion_video(prompt: str, output_mp4: str, duration: float, w: int, h: int) -> bool:
-    """Kling / Gemini Veo Style: Attempts real AI Text-to-Video generation first."""
+    """Kling / Gemini Veo Style: Real AI Text-to-Video generation."""
     api_key = get_api_key()
-    # 1. Try Gemini / Veo Video Generation Endpoint
     for veo_model in ["veo-2.0-generate-001", "veo-3.0-generate-preview"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{veo_model}:predictLongRunning"
@@ -53,7 +52,6 @@ def generate_leonardo_style_image(prompt: str, output_path: str, w: int, h: int,
         f"{prompt}, photorealistic 8k cinema still, volumetric lighting, "
         "anamorphic lens flare, ultra-detailed textures, color graded, Arri Alexa"
     )
-    # 1. Gemini Native Image
     for model in ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -77,7 +75,6 @@ def generate_leonardo_style_image(prompt: str, output_path: str, w: int, h: int,
         except Exception:
             continue
 
-    # 2. Pollinations Flux / Turbo
     encoded = urllib.parse.quote(enhanced_prompt[:380])
     seed = abs(hash(prompt)) % 100000
     for p_model in ["flux", "turbo"]:
@@ -95,7 +92,6 @@ def generate_leonardo_style_image(prompt: str, output_path: str, w: int, h: int,
             except Exception:
                 time.sleep(2)
 
-    # 3. Offline Cinematic Card Fallback
     safe_title = "".join(c for c in (fallback_label or prompt) if c.isalnum() or c in " .,!?-")[:55] or "NOVAVID STUDIO"
     cmd = [
         "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x0b1120:s={w}x{h}:d=1",
@@ -106,7 +102,6 @@ def generate_leonardo_style_image(prompt: str, output_path: str, w: int, h: int,
 
 def animate_heygen_talking_avatar(photo_path: str, audio_path: str, output_mp4: str, duration: float, w: int, h: int):
     """HeyGen Style: Animates user portrait with natural head/breathing motion & audio sync."""
-    # Smooth subtle organic camera push + cinema color grade synced to voiceover
     vf = (
         f"scale={int(w*1.12)}:{int(h*1.12)}:force_original_aspect_ratio=increase,"
         f"crop={w}:{h}:x='(iw-{w})/2 + 12*sin(t*1.2)':y='(ih-{h})/2 + 8*cos(t*0.9)',"
@@ -122,7 +117,6 @@ def animate_heygen_talking_avatar(photo_path: str, audio_path: str, output_mp4: 
 
 def apply_leonardo_motion_physics(image_path: str, output_mp4: str, duration: float, w: int, h: int, scene_idx: int):
     """Leonardo AI Motion Style: Dynamic multi-directional camera drift + filmic color grading."""
-    # Alternate camera motion directions per scene for Hollywood pacing
     if scene_idx % 2 == 0:
         crop_expr = f"x='(iw-{w})*(t/{duration})':y='(ih-{h})/2'"
     else:
@@ -182,7 +176,6 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
         user_media = scene.get("media_filename")
         user_media_path = os.path.join("inputs", user_media) if user_media else ""
 
-        # Mode A: HeyGen Avatar Mode (when user attaches portrait photo)
         if scene["visual_type"] == "attached_media" and os.path.exists(user_media_path):
             if user_media_path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                 animate_heygen_talking_avatar(user_media_path, audio_file, final_scene, exact_duration, w, h)
@@ -192,11 +185,9 @@ def build_full_video(blueprint_path="output/current_blueprint.json"):
                 format_media_clip(user_media_path, formatted_video, exact_duration, size_key)
         else:
             full_prompt = f"{scene.get('ai_visual_prompt', '')}. Style bible: {style_bible}"
-            # Mode B: Kling / Veo Real AI Video Generation
             if generate_veo_or_motion_video(full_prompt, raw_veo_mp4, exact_duration, w, h):
                 format_media_clip(raw_veo_mp4, formatted_video, exact_duration, size_key)
             else:
-                # Mode C: Leonardo AI Visual + Dynamic Camera Motion Physics
                 generate_leonardo_style_image(full_prompt, raw_visual, w, h, fallback_label=f"Scene {idx} - {video_title}")
                 apply_leonardo_motion_physics(raw_visual, formatted_video, exact_duration, w, h, idx)
 
